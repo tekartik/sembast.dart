@@ -165,7 +165,7 @@ class Timestamp implements Comparable<Timestamp> {
   }
 
   /// Convert a Timestamp to a [DateTime] object. This conversion
-  /// causes a loss of precision and support millisecond precision.
+  /// causes a loss of precision: a [DateTime] has microsecond precision.
   DateTime toDateTime({bool? isUtc}) {
     return DateTime.fromMicrosecondsSinceEpoch(
       microsecondsSinceEpoch,
@@ -244,7 +244,7 @@ class Timestamp implements Comparable<Timestamp> {
     }
   }
 
-  /// The minimum representable [Timestamp]
+  /// The epoch, 1970-01-01T00:00:00Z.
   static final zero = Timestamp(0, 0);
 }
 

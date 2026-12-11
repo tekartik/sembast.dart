@@ -38,8 +38,8 @@ new object for modification and creation, you should first clone the value:
 ```dart
 import 'package:sembast/utils/value_utils.dart';
 
- // Read by key
-var value = await store.record(key1).get(db);
+// Read by key
+var value = (await store.record(key1).get(db))!;
 
 // read values are immutable/read-only. If you want to modify it you
 // should clone it first
@@ -162,9 +162,9 @@ new object for modification and creation, you should first clone the value:
 import 'package:sembast/utils/value_utils.dart';
 
 // find a record
-var record = await store.findFirst(db, finder: finder);
-          
-// record snapshot are read-only. 
+var record = (await store.findFirst(db, finder: finder))!;
+
+// record snapshot are read-only.
 // If you want to modify it you should clone it
 var map = cloneMap(record.value);
 map['name'] = 'nice dog';
@@ -181,7 +181,7 @@ Records can be sorted by key using the special `Field.key` field:
 var finder = Finder(sortOrders: [SortOrder(Field.key, false)]);
 var record = await store.findFirst(db, finder: finder);
 
-expect(record['name'], 'dog');
+expect(record!['name'], 'dog');
 ```
 
 ### Sorting/querying on nested field
@@ -219,7 +219,7 @@ var finder = Finder(
   sortOrders: [SortOrder('name', true)],
   start: Boundary(values: ['cat']));
 var record = await store.findFirst(db, finder: finder);
-expect(record['name'], 'dog');
+expect(record!['name'], 'dog');
 ```
 
 The boundary can be a record. If `values` is used, the number of values should match the number of sort orders
@@ -241,7 +241,7 @@ var finder = Finder(
   sortOrders: [SortOrder('price'), SortOrder('name')],
   start: Boundary(values: [10, 'Chair']));
 var record = await store.findFirst(db, finder: finder);
-expect(record['name'], 'Lamp');
+expect(record!['name'], 'Lamp');
 
 // You can also specify to look after a given record
 finder = Finder(
@@ -249,7 +249,7 @@ finder = Finder(
   start: Boundary(record: record));
 record = await store.findFirst(db, finder: finder);
 // After the lamp the more expensive one is the Table
-expect(record['name'], 'Table');
+expect(record!['name'], 'Table');
 ```
 
 ### Filtering using RegExp patten
@@ -261,7 +261,7 @@ Records can be filtered using regular expressions
 var finder = Finder(filter: Filter.matches('name', '^f'));
 var record = await store.findFirst(db, finder: finder);
 
-expect(record['name'], 'fish');
+expect(record!['name'], 'fish');
 ```
 
 ```dart
@@ -269,7 +269,7 @@ expect(record['name'], 'fish');
 var finder = Finder(filter: Filter.matches('name', r'og$'));
 var record = await store.findFirst(db, finder: finder);
 
-expect(record['name'], 'dog');
+expect(record!['name'], 'dog');
 ```
 
 ```dart
@@ -277,7 +277,7 @@ expect(record['name'], 'dog');
 var finder = Finder(filter: Filter.matches('name', 'is'));
 var record = await store.findFirst(db, finder: finder);
 
-expect(record['name'], 'fish');
+expect(record!['name'], 'fish');
 ```
 
 ### Filtering list items
@@ -357,7 +357,7 @@ await store.addAll(db, [
   {'name': 'dog', 'age': 12},
   {'name': 'rabbit', 'age': 8}
 ]);
-var ages = (await store.find(db)).map((snapshot) => snapshot['age']);
+var ages = (await store.find(db)).map((snapshot) => snapshot['age'] as int);
 
 // Compute sum
 var sum = ages.reduce((value, element) => value + element);

@@ -7,15 +7,18 @@ const sembastInMemoryDatabasePath = 'sembast://memory';
 
 /// The in memory factory (no storage).
 ///
-/// A global factory: opening the same path twice gives the same database
-/// until it is closed, and its content is lost when it is closed. For unit
-/// tests, [newDatabaseFactoryMemory] gives a new empty factory per test.
+/// A global factory: opening the same path twice gives the same database.
+/// Its content is kept per path, also after a close, until
+/// [DatabaseFactory.deleteDatabase] or the end of the process
+/// ([sembastInMemoryDatabasePath] is always blank). For unit tests,
+/// [newDatabaseFactoryMemory] gives a new empty factory per test.
 DatabaseFactory get databaseFactoryMemory => memory.databaseFactoryMemory;
 
 /// The memory with a simulated file system factory.
 DatabaseFactory get databaseFactoryMemoryFs => memory.databaseFactoryMemoryFs;
 
-/// The memory with a simulated file system factory.
+/// The in memory journal (jdb) factory: the storage format of sembast_web and
+/// sembast_sqflite, kept in memory (for tests).
 DatabaseFactory get databaseFactoryMemoryJdb => memory.databaseFactoryMemoryJdb;
 
 /// Create a new empty factory

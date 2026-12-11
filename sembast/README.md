@@ -283,7 +283,7 @@ var url = await store.record('url').get(db);
 var username = await store.record('username').get(db);
 ```
 
-More info on the store API [here](https://github.com/tekartik/sembast.dart/blob/master/sembast/doc/new_api.md)
+More info on the store API in the [guide](https://github.com/tekartik/sembast.dart/blob/master/sembast/doc/guide.md)
 
 When record values are of type Map, record fields can be referenced using a dot (.) unless escaped.
 
@@ -291,7 +291,7 @@ When record values are of type Map, record fields can be referenced using a dot 
 var store = intMapStoreFactory.store();
 var key = await store.add(db, {'path': {'sub': 'my_value'}, 'with.dots': 'my_other_value'});
 
-var record = await store.record(key).getSnapshot(db);
+var record = (await store.record(key).getSnapshot(db))!;
 var value = record['path.sub'];
 // value = 'my_value'
 var value2 = record[FieldKey.escape('with.dots')];
@@ -419,7 +419,7 @@ Supported key types are:
 
 Supported value types are:
 - `String`
-- `num` (`int` and `double`)
+- `num` (`int` and `double`; `NaN` and the infinities are not JSON and are refused with an `ArgumentError`)
 - `Map<String, Object?>` (`Object?` being any of the supported types)
 - `List<Object?>` (`Object?` being any of the supported types, `Iterable` is not a supported types, use to `toList()` to convert any iterable)
 - `bool`

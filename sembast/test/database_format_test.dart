@@ -309,6 +309,50 @@ void defineTestsWithCodec(FileSystemTestContext ctx, {SembastCodec? codec}) {
       });
     });
 
+    test('non finite double refused, transaction kept', () async {
+      await prepareForDb();
+      var db = await factory.openDatabase(dbPath);
+      var store = intMapStoreFactory.store();
+      await store.record(1).put(db, {'v': 1});
+      await db.transaction((txn) async {
+        await store.record(2).put(txn, {'v': 2});
+        for (var value in [
+          double.nan,
+          double.infinity,
+          double.negativeInfinity,
+        ]) {
+          // At the root, in a map, in a list, through add and update.
+          await expectLater(
+            () => store.record(3).put(txn, {'v': value}),
+            throwsArgumentError,
+          );
+          await expectLater(
+            () => store.record(3).put(txn, {
+              'sub': {
+                'list': [1, value],
+              },
+            }),
+            throwsArgumentError,
+          );
+          await expectLater(
+            () => store.add(txn, {'v': value}),
+            throwsArgumentError,
+          );
+          await expectLater(
+            () => store.record(2).update(txn, {'v': value}),
+            throwsArgumentError,
+          );
+        }
+        await store.record(4).put(txn, {'v': 4});
+      });
+      expect(await store.findKeys(db), [1, 2, 4]);
+      await db.close();
+      db = await factory.openDatabase(dbPath);
+      expect(await store.findKeys(db), [1, 2, 4]);
+      expect(await store.record(2).get(db), {'v': 2});
+      await db.close();
+    });
+
     test('1 custom type record', () async {
       await prepareForDb();
       var db = await factory.openDatabase(dbPath);

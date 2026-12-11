@@ -16,7 +16,7 @@ You can listen to changes in a store
 
 ```dart
 // Track record changes
-store.addOnChangesListener(db).listen((transaction, changes) async {
+store.addOnChangesListener(db, (transaction, changes) async {
   // ...
 });
 ```

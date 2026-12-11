@@ -21,8 +21,8 @@ is done in a new file followed by a rename to make it atomic.
 
 Compacting has a cost so there is a dumb algorithm to tell when to update the stored file. 
 As of v1 the rule is following:
-- There are at least 6 records
-- There are 20% of obsolete lines to delete
+- There are at least 6 obsolete lines (a record updated or deleted leaves one)
+- More than 20% of the lines are obsolete
 
 Practically I would say that the overhead in size should max at 20%.
 
@@ -58,8 +58,8 @@ Let's insert/update some data:
 // Our shop store sample data
 var store = intMapStoreFactory.store('shop');
 
-int lampKey;
-int chairKey;
+late int lampKey;
+late int chairKey;
 await db.transaction((txn) async {
   // Add 2 records
   lampKey = await store.add(txn, {'name': 'Lamp', 'price': 10});
@@ -140,5 +140,5 @@ var map = jsonDecode(saved) as Map;
 var importedDb = await importDatabase(map, databaseFactory, 'imported.db');
 
 // Check the lamp price
-expect((await store.record(lampKey).get(importedDb))['price'], 12);
+expect((await store.record(lampKey).get(importedDb))!['price'], 12);
 ```

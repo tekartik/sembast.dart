@@ -61,8 +61,9 @@ Future<Database> openAppDatabase(String dir) async {
 * Tests and mocks: `newDatabaseFactoryMemory()` (a fresh isolated factory)
   or `openNewInMemoryDatabase()` (an always-empty database) from
   `package:sembast/sembast_memory.dart`. `databaseFactoryMemory` is a shared
-  global memory factory: databases with the same path are the same database
-  until closed. `databaseFactoryMemoryFs` simulates the io file format in
+  global memory factory: databases with the same path are the same database,
+  and a database keeps its content after a close until `deleteDatabase` (or
+  the end of the process). `databaseFactoryMemoryFs` simulates the io file format in
   memory (useful to test import/export or `compact`).
 * `createDatabaseFactoryIo(rootPath: dir)` makes relative paths resolve under
   `dir`. `anyFactory.sandbox(path: dir)` does the same for any factory (io,

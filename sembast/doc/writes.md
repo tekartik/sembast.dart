@@ -143,8 +143,8 @@ Let's insert/update some data:
 // Our shop store sample data
 var store = intMapStoreFactory.store('shop');
 
-int lampKey;
-int chairKey;
+late int lampKey;
+late int chairKey;
 await db.transaction((txn) async {
   // Add 2 records
   lampKey = await store.add(txn, {'name': 'Lamp', 'price': 10});

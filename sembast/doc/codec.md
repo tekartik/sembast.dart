@@ -2,7 +2,8 @@
 
 Sembast supports using a user-defined codec to encode/decode data when read/written to disk.
 It provides a way to support encryption. Encryption itself is not part of sembast but an example of a simple
-encryption algorithm (Salsa20 and SHA256 used from external packages) 
+encryption algorithm (Salsa20, with a key derived from the password with MD5; an example only, not meant for
+production: the encryption is unauthenticated and the key derivation weak)
 is provided in the [test folder](https://github.com/tekartik/sembast.dart/blob/master/sembast_test/lib/encrypt_codec.dart).
 
 In `pubspec.yaml`:
@@ -27,7 +28,7 @@ Database db = await factory.openDatabase(dbPath, codec: codec);
 If you create multiple records, the content of the database will look like this where each record is encrypted:
 
 ```
-"version":1,"sembast":1,"codec":"ZddmpxjrwUgJk7YnlC0lDhz7S2Iqcp8="}
+{"version":1,"sembast":1,"codec":"ZddmpxjrwUgJk7YnlC0lDhz7S2Iqcp8="}
 Zdd+qwanmg1Qw6VkwnolQkWrRnctJMD9
 Zdd+qwanmg5Qw6VkwnolQkWrQX0zNcLsqMobWlZppdFrayfLvTE2Q129UKIWbkdxrezXtzmQGajd+39xMhMe5w==
 Zdd+qwanmg9Qw6VkwnolQkWrQXoxIpaiug==

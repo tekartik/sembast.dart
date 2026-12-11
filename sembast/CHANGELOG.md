@@ -1,3 +1,13 @@
+## 3.11.0
+
+* `NaN` and infinite doubles in a value are refused with an `ArgumentError` at `put`, `add` and
+  `update`, at any depth: they are not JSON, and on io storage a write holding one made the whole
+  transaction fail to save, silently (its other records were lost at the next open). The memory
+  factory and sembast_web accepted them before
+* `databaseFactoryIo.deleteDatabase` with a relative or non normalized path closes the open database
+* Documentation: null safe snippets, compaction rule, memory factory lifetime, codec example
+  warning, triggers listener signature, transactions delete count, `Timestamp` dartdocs
+
 ## 3.10.1
 
 * Documentation: getting started per platform (factory, database folder, one code base for

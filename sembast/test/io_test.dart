@@ -28,6 +28,23 @@ void main() {
       expect(databaseFactoryIo.pathContext, p.context);
     });
 
+    test('deleteDatabase relative path closes the open database', () async {
+      var store = StoreRef<int, String>.main();
+      // A relative and not normalized path.
+      var dbPath = join(dbPathFromName('io'), '..', 'io', 'delete_rel.db');
+      expect(isRelative(dbPath), isTrue);
+      await databaseFactoryIo.deleteDatabase(dbPath);
+      var db = await databaseFactoryIo.openDatabase(dbPath);
+      await store.record(1).put(db, 'test');
+      await databaseFactoryIo.deleteDatabase(dbPath);
+      expect(await databaseFactoryIo.databaseExists(dbPath), isFalse);
+      var db2 = await databaseFactoryIo.openDatabase(dbPath);
+      expect(identical(db, db2), isFalse);
+      expect(await store.record(1).get(db2), isNull);
+      await db2.close();
+      await databaseFactoryIo.deleteDatabase(dbPath);
+    });
+
     final ctx = fileSystemContextIo;
     final fs = ctx.fs;
 

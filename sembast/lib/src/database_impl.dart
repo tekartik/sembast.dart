@@ -225,7 +225,7 @@ class SembastDatabase extends Object
     });
   }
 
-  /// Compact the database.
+  /// Reload the changes made by another instance (jdb storage only).
   Future checkForChanges() async {
     if (_storageJdb?.supported ?? false) {
       var revision = await _storageJdb!.getRevision();
@@ -1352,8 +1352,8 @@ class SembastDatabase extends Object
   /// often.
   ///
   /// As of v1 the rule is following:
-  /// * There are at least 6 records
-  /// * There are 20% of obsolete lines to delete
+  /// * There are at least 6 obsolete lines
+  /// * More than 20% of the lines are obsolete
   bool get _needCompact {
     return (_storageFs != null) &&
         (_exportStat!.obsoleteLineCount > 5 &&
@@ -1766,6 +1766,15 @@ class SembastDatabase extends Object
 
   /// Sanitize a value.
   void _check(Object? value, bool update) {
+    // NaN and the infinities are not JSON: refused at the write, before a
+    // storage fails to encode the whole transaction.
+    if (value is double && !value.isFinite) {
+      throw ArgumentError.value(
+        value,
+        null,
+        'non finite double $value not supported',
+      );
+    }
     if (update) {
       if (isBasicTypeFieldValueOrNull(value)) {
         return;

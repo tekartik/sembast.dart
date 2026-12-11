@@ -8,7 +8,7 @@ Changes are visible, only in the transaction when not commited and for every rea
 ```dart
 var store = intMapStoreFactory.store('animals');
 // Store some objects
-int key1, key2, key3;
+late int key1, key2, key3;
 await db.transaction((txn) async {
   key1 = await store.add(txn, {'name': 'fish'});
   key2 = await store.add(txn, {'name': 'cat'});
@@ -51,7 +51,7 @@ expect(await store.records([key1, key2, key3]).get(db), [
 
 // Delete in a transaction
 await db.transaction((txn) async {
-  expect(await store.delete(txn, finder: Finder(filter: Filter.equals('age', 5))), 2);
+  expect(await store.delete(txn, finder: Finder(filter: Filter.equals('name', 'cat'))), 1);
 });
 
 ```

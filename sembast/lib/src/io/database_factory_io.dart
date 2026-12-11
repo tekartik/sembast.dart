@@ -22,6 +22,15 @@ class DatabaseFactoryIo extends DatabaseFactoryFs {
     path = fileSystemIo.absolute(path);
     return super.openDatabaseWithOptions(path, options);
   }
+
+  /// The open database is registered under its absolute normalized path
+  /// (see [openDatabaseWithOptions]): look it up the same way so that a
+  /// relative path closes it.
+  @override
+  Future deleteDatabase(String path) {
+    path = fileSystemIo.absolute(path);
+    return super.deleteDatabase(path);
+  }
 }
 
 /// The factory

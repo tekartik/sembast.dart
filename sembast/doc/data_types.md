@@ -12,7 +12,7 @@ Supported key types are:
 
 Supported value types are:
 - `String`
-- `num` (`int` and `double`)
+- `num` (`int` and `double`; `NaN` and the infinities are not JSON and are refused with an `ArgumentError`)
 - `Map<String, Object?>` (`Object?` being any of the supported types)
 - `List<Object?>` (`Object?` being any of the supported types, `Iterable` is not a supported types, use to `toList()` to convert any iterable)
 - `bool`
