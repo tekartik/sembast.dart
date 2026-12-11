@@ -1,4 +1,4 @@
-## 3.11.0
+## 3.10.2
 
 * `NaN` and infinite doubles in a value are refused with an `ArgumentError` at `put`, `add` and
   `update`, at any depth: they are not JSON, and on io storage a write holding one made the whole
