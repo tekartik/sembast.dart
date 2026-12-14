@@ -3,6 +3,7 @@ on:
   push:
     branches: ['**'] # Not on tag pushes
     paths-ignore: ['**.md'] # Not on doc only changes
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 0 * * 0'  # every sunday at midnight
