@@ -204,6 +204,15 @@ abstract class Directory extends FileSystemEntity {
   Future<Directory> create({bool recursive = false});
 }
 
+/// A file whose written content can be flushed to the storage device.
+///
+/// A file system does not have to support it. Files that do not implement it
+/// are not flushed.
+abstract class FileSync {
+  /// Flushes the content written to the file to the storage device.
+  Future<void> sync();
+}
+
 /// File.
 abstract class File extends FileSystemEntity {
   /// Create the file. Returns a [`Future<File>`] that completes with

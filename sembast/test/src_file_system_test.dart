@@ -406,19 +406,14 @@ void defineFileSystemTests(FileSystemTestContext ctx) {
 
       test('rename to existing', () async {
         await clearOutFolder();
-        return createFileName('test').then((File file) {
-          final path2 = namePath('test2');
-          return createFile(fs.file(path2)).then((_) {
-            return file
-                .rename(path2)
-                .then((File renamed) {
-                  //devPrint(renamed);
-                })
-                .catchError((e) {
-                  //devPrint(e);
-                });
-          });
-        });
+        final file = await createFileName('test');
+        await writeContent(file, ['test1']);
+        final path2 = namePath('test2');
+        final existing = await createFile(fs.file(path2));
+        await writeContent(existing, ['test2', 'test2']);
+        final file2 = await file.rename(path2);
+        expect(await readContent(file2), ['test1']);
+        await expectFileExists(file, false);
       });
 
       test('rename and read', () async {

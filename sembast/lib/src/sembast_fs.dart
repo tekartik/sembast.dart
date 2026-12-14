@@ -111,16 +111,14 @@ class FsDatabaseStorage extends DatabaseStorage {
     }
 
     if (isFile) {
-      try {
-        await file.delete();
-      } catch (e) {
-        if (logV) {
-          // ignore: avoid_print
-          print('fail to delete $e');
-        }
-        //return true;
+      // Make sure the new content is on the storage device before the
+      // current file is replaced. Otherwise a crash or power cut shortly
+      // after can leave the database file empty or full of zero bytes.
+      if (fs.file(tmpPath) case final FileSync tmpFile) {
+        await tmpFile.sync();
       }
-      // devPrint('renaming $tmpPath to ${file.path}');
+      // Replace the current file in one step, so that there is no moment
+      // where it is deleted and the new one is not in place yet.
       await fs.file(tmpPath).rename(file.path);
 
       // ok
