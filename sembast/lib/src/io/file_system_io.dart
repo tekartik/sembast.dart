@@ -274,7 +274,7 @@ class DirectoryIo extends FileSystemEntityIo implements fs.Directory {
 }
 
 /// File io implementation.
-class FileIo extends FileSystemEntityIo implements fs.File {
+class FileIo extends FileSystemEntityIo implements fs.File, fs.FileSync {
   /// Creates a [FileIo] object.
   ///
   /// If [path] is a relative path, it will be interpreted relative to the
@@ -311,6 +311,18 @@ class FileIo extends FileSystemEntityIo implements fs.File {
         (io.FileSystemEntity ioFileSystemEntity) =>
             FileIo(fileSystemIo, newPath),
       );
+
+  @override
+  Future<void> sync() async {
+    // RandomAccessFile.flush() flushes the file to the storage device
+    // (fsync on Linux and macOS, FlushFileBuffers on Windows)
+    final file = await _wrap(ioFile.open(mode: io.FileMode.append));
+    try {
+      await _wrap(file.flush());
+    } finally {
+      await _wrap(file.close());
+    }
+  }
 
   @override
   String toString() => "FileIo: '$path'";

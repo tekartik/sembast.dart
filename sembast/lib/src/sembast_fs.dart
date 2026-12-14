@@ -111,6 +111,12 @@ class FsDatabaseStorage extends DatabaseStorage {
     }
 
     if (isFile) {
+      // Make sure the new content is on the storage device before the
+      // current file is replaced. Otherwise a crash or power cut shortly
+      // after can leave the database file empty or full of zero bytes.
+      if (fs.file(tmpPath) case final FileSync tmpFile) {
+        await tmpFile.sync();
+      }
       try {
         await file.delete();
       } catch (e) {
