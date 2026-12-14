@@ -117,16 +117,8 @@ class FsDatabaseStorage extends DatabaseStorage {
       if (fs.file(tmpPath) case final FileSync tmpFile) {
         await tmpFile.sync();
       }
-      try {
-        await file.delete();
-      } catch (e) {
-        if (logV) {
-          // ignore: avoid_print
-          print('fail to delete $e');
-        }
-        //return true;
-      }
-      // devPrint('renaming $tmpPath to ${file.path}');
+      // Replace the current file in one step, so that there is no moment
+      // where it is deleted and the new one is not in place yet.
       await fs.file(tmpPath).rename(file.path);
 
       // ok

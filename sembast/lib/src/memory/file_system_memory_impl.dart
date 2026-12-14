@@ -462,9 +462,11 @@ class FileSystemMemoryImpl {
     }
 
     final segments = getSegments(newPath);
-    // make sure dest does not exist
-    var newEntityImpl = getEntityBySegment(segments);
-    if (newEntityImpl != null) {
+    // an existing file is replaced by a file, otherwise make sure dest does
+    // not exist
+    final existingImpl = getEntityBySegment(segments);
+    if (existingImpl != null &&
+        !(existingImpl is FileMemoryImpl && entityImpl is FileMemoryImpl)) {
       throw FileSystemExceptionMemory(
         path,
         'Rename failed, destination $newPath exists',
@@ -481,8 +483,10 @@ class FileSystemMemoryImpl {
       );
     }
     if (newParentImpl is DirectoryMemoryImpl) {
+      existingImpl?.delete();
       entityImpl.delete();
 
+      FileSystemEntityMemoryImpl newEntityImpl;
       if (entityImpl is FileMemoryImpl) {
         newEntityImpl = FileMemoryImpl(newParentImpl, segment);
         (newEntityImpl as FileMemoryImpl).content = entityImpl.content;
