@@ -1,3 +1,9 @@
+## 3.10.3
+
+* io: the compacted file is synced to disk before it replaces the database file, and it replaces
+  it in one step (renamed over it, no delete first): a crash or a power cut shortly after a
+  compaction could leave the database empty, opened without error (#411, thanks @adhammomen)
+
 ## 3.10.2
 
 * `NaN` and infinite doubles in a value are refused with an `ArgumentError` at `put`, `add` and

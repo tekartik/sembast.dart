@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io' as io;
 
 import 'package:path/path.dart';
+import 'package:sembast/src/file_system.dart';
 import 'package:sembast/src/sembast_fs.dart';
 import 'package:test/test.dart';
 
@@ -13,6 +14,20 @@ import 'io_test_common.dart';
 void main() {
   final fs = fileSystemContextIo.fs;
   group('fs_storage_io', () {
+    test('sync', () async {
+      // Compaction syncs the compacted file before it replaces the database.
+      var path = join('.dart_tool', 'sembast', 'test', 'sync.db');
+      var storage = FsDatabaseStorage(fs, path);
+      await storage.delete();
+      await storage.findOrCreate();
+      await storage.appendLines(['1', '2']);
+      var file = fs.file(path);
+      expect(file, isA<FileSync>());
+      await (file as FileSync).sync();
+      expect(await storage.readLines().toList(), ['1', '2']);
+      await storage.delete();
+    });
+
     test('corrupted', () async {
       var path = join('.dart_tool', 'sembast', 'test', 'corrupted_non_utf8.db');
       var storage = FsDatabaseStorage(fs, path);
