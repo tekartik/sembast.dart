@@ -7,12 +7,35 @@ import 'dart:convert';
 
 import 'package:path/path.dart';
 import 'package:sembast/src/file_system.dart';
+import 'package:sembast/src/memory/file_system_memory.dart';
 
 import 'test_common.dart';
 
 void main() {
   group('memory', () {
     defineFileSystemTests(memoryFileSystemContext);
+  });
+  group('memory instance', () {
+    defineFileSystemTests(FileSystemTestContext()..fs = FileSystemMemory());
+
+    test('instances are separate', () async {
+      var fs1 = FileSystemMemory();
+      var fs2 = FileSystemMemory();
+      var path = join('instances', 'file.txt');
+      var file = await fs1.file(path).create(recursive: true);
+      expect(file.fileSystem, fs1);
+      expect(await fs1.isFile(path), isTrue);
+      expect(await fs1.file(path).exists(), isTrue);
+      expect(await fs2.isFile(path), isFalse);
+      expect(await fs2.file(path).exists(), isFalse);
+      expect(await fileSystemMemory.file(path).exists(), isFalse);
+
+      var renamed = await file.rename(join('instances', 'renamed.txt'));
+      expect(renamed.fileSystem, fs1);
+      expect(await fs1.isFile(renamed.path), isTrue);
+      expect(await fs1.directory('instances').exists(), isTrue);
+      expect(await fs2.directory('instances').exists(), isFalse);
+    });
   });
 }
 

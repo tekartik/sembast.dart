@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart';
 import 'package:sembast/src/file_system.dart';
+import 'package:sembast/src/memory/file_system_memory.dart';
 import 'package:sembast/src/sembast_fs.dart';
 
 import 'test_common.dart';
@@ -19,7 +20,7 @@ void main() {
     var dbPath = join('.dart_tool', 'sembast', 'test', 'compact_sync.db');
 
     setUp(() async {
-      recordingFs = _RecordingFileSystem(fs);
+      recordingFs = _RecordingFileSystem(FileSystemMemory());
       factory = DatabaseFactoryFs(recordingFs);
       await factory.deleteDatabase(dbPath);
     });

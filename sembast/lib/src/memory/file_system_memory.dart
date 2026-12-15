@@ -25,12 +25,12 @@ class FileSystemMemory implements fs.FileSystem {
 
   @override
   fs.File file(String path) {
-    return FileMemory(path);
+    return FileMemory(path, fileSystem: this);
   }
 
   @override
   fs.Directory directory(String path) {
-    return DirectoryMemory(path);
+    return DirectoryMemory(path, fileSystem: this);
   }
 
   @override
@@ -73,63 +73,69 @@ class FileSystemMemory implements fs.FileSystem {
 
 /// In memory file entity.
 abstract class FileSystemEntityMemory implements fs.FileSystemEntity {
-  /// In memory file entity.
-  FileSystemEntityMemory(this.path);
+  /// In memory file entity at [path] in [fileSystem] (the shared
+  /// [fileSystemMemory] if not set).
+  FileSystemEntityMemory(this.path, {FileSystemMemory? fileSystem})
+    : fileSystem = fileSystem ?? _fs;
   @override
   final String path;
 
+  /// The file system holding this entity.
   @override
-  Future<bool> exists() async => _fs._impl.exists(path);
+  final FileSystemMemory fileSystem;
+
+  FileSystemMemoryImpl get _impl => fileSystem._impl;
+
+  @override
+  Future<bool> exists() async => _impl.exists(path);
 
   // don't care about recursive
   @override
   Future<fs.FileSystemEntity> delete({bool recursive = false}) async {
-    _fs._impl.delete(path, recursive: recursive);
+    _impl.delete(path, recursive: recursive);
     return this;
   }
 
   @override
   String toString() => path;
-
-  @override
-  FileSystemMemory get fileSystem => _fs;
 }
 
 /// In memory directory entity.
 class DirectoryMemory extends FileSystemEntityMemory implements fs.Directory {
-  /// In memory directory entity.
-  DirectoryMemory(super.path);
+  /// In memory directory entity at [path] in [fileSystem] (the shared
+  /// [fileSystemMemory] if not set).
+  DirectoryMemory(super.path, {super.fileSystem});
 
   @override
   Future<DirectoryMemory> create({bool recursive = false}) async {
-    _fs._impl.createDirectory(path, recursive: recursive);
+    _impl.createDirectory(path, recursive: recursive);
     return this;
   }
 
   @override
   Future<fs.FileSystemEntity> rename(String newPath) async {
-    final renamed = _fs._impl.rename(path, newPath)!;
-    return DirectoryMemory(renamed.path);
+    final renamed = _impl.rename(path, newPath)!;
+    return DirectoryMemory(renamed.path, fileSystem: fileSystem);
   }
 }
 
 /// In memory file entity.
 class FileMemory extends FileSystemEntityMemory implements fs.File {
   //_MemoryFileImpl get fileImpl => impl;
-  /// In memory file entity.
-  FileMemory(super.path);
+  /// In memory file entity at [path] in [fileSystem] (the shared
+  /// [fileSystemMemory] if not set).
+  FileMemory(super.path, {super.fileSystem});
 
   // don't care about recursive
   @override
   Future<fs.File> create({bool recursive = false}) async {
-    _fs._impl.createFile(path, recursive: recursive);
+    _impl.createFile(path, recursive: recursive);
     return this;
   }
 
   // don't care about start end
   @override
-  Stream<Uint8List> openRead([int? start, int? end]) =>
-      _fs._impl.openRead(path);
+  Stream<Uint8List> openRead([int? start, int? end]) => _impl.openRead(path);
 
   // don't care about encoding - assume UTF8
   @override
@@ -137,11 +143,11 @@ class FileMemory extends FileSystemEntityMemory implements fs.File {
     fs.FileMode mode = fs.FileMode.write,
     Encoding encoding = utf8,
   }) //
-  => _fs._impl.openWrite(path, mode: mode);
+  => _impl.openWrite(path, mode: mode);
 
   @override
   Future<fs.File> rename(String newPath) async {
-    final renamed = _fs._impl.rename(path, newPath)!;
-    return FileMemory(renamed.path);
+    final renamed = _impl.rename(path, newPath)!;
+    return FileMemory(renamed.path, fileSystem: fileSystem);
   }
 }
