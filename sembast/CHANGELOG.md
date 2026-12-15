@@ -1,8 +1,11 @@
-## 3.10.3
+## 3.10.3+1
 
 * io: the compacted file is synced to disk before it replaces the database file, and it replaces
   it in one step (renamed over it, no delete first): a crash or a power cut shortly after a
   compaction could leave the database empty, opened without error (#411, thanks @adhammomen)
+* Tests: the order of the file calls of a compaction, and a simulated power cut after each change
+  of a compacting database. Internal: a `FileSystemMemory()` instance keeps its own files (they went
+  to the shared memory file system)
 
 ## 3.10.2
 
