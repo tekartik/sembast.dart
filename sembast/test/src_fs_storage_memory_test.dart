@@ -6,6 +6,7 @@ import 'package:sembast/src/file_system.dart';
 import 'package:sembast/src/memory/file_system_memory.dart';
 import 'package:sembast/src/sembast_fs.dart';
 
+import 'src/power_cut_file_system.dart';
 import 'test_common.dart';
 
 void main() {
@@ -74,6 +75,52 @@ void main() {
       );
       expect(await store.record(1).get(db), 'test1');
       await db.close();
+    });
+  });
+
+  group('power cut', () {
+    // A power cut after any change of the files: the database found after
+    // the reboot holds the first records written, and at least those of the
+    // last compaction that the storage device kept (#411).
+    test('compaction', () async {
+      var store = StoreRef<int, String>.main();
+      var dbPath = join('.dart_tool', 'sembast', 'test', 'power_cut.db');
+      var fs = PowerCutFileSystem();
+      var db = await DatabaseFactoryFs(fs).openDatabase(dbPath);
+      for (var i = 1; i <= 6; i++) {
+        await store.record(i).put(db, 'value $i');
+        fs.mark = i;
+        if (i.isEven) {
+          await db.compact();
+        }
+      }
+      await db.close();
+
+      expect(fs.snapshots, hasLength(greaterThan(10)));
+      for (final snapshot in fs.snapshots) {
+        final restored = await DatabaseFactoryFs(
+          PowerCutFileSystem.restore(snapshot),
+        ).openDatabase(dbPath);
+        final records = await store.find(
+          restored,
+          finder: Finder(sortOrders: [SortOrder(Field.key)]),
+        );
+        await restored.close();
+        final count = records.length;
+        final reason = '$snapshot, found ${records.map((r) => r.key).toList()}';
+        expect(records.map((r) => r.key), [
+          for (var i = 1; i <= count; i++) i,
+        ], reason: reason);
+        expect(records.map((r) => r.value), [
+          for (var i = 1; i <= count; i++) 'value $i',
+        ], reason: reason);
+        expect(
+          count,
+          greaterThanOrEqualTo(snapshot.renameMarks[normalize(dbPath)] ?? 0),
+          reason: reason,
+        );
+        expect(count, lessThanOrEqualTo(snapshot.mark), reason: reason);
+      }
     });
   });
 
